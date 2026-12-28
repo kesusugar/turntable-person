@@ -1,0 +1,21 @@
+# Never commit these: they belong to your project, not to this skill.
+# Videos and photographs of people
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.png
+# Models
+*.glb
+*.gltf
+*.blend
+# GNM weights and caches
+*.ckpt
+*.safetensors
+gnm_cache/
+# Work products of the chain (live under TP_WORK, not here)
+*.npz
+__pycache__/
