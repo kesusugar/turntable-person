@@ -18,10 +18,13 @@
 決まり
 - 動画の人物・服・髪の色に合わせる。大人だけ。実在のロゴは入れない。
 - 顔は GNM Head を動画に合わせ、正面の写真をそのまま貼る。目鼻口を描き足さない。
-- 完成形は次の構成：Godot 用 GLB、遠距離用の軽い形（_low）、骨、動作 6 種、
-  表情 14 種、まばたき。
+- 完成形は次の構成：GLB（エンジン共通形式）、遠距離用の軽い形（_low）、骨、
+  動作 6 種、表情 14 種、まばたき。
   近距離 48,000〜55,000 三角形、遠距離 8,700 以下、ファイル 5.6 MB 以下。
 - 動画、写真、GNM の重みは GitHub（公開・非公開を問わず共有リポジトリ）に入れない。
+- （任意）使うプロジェクトが Godot の場合は、integration/GODOT.md の連携
+  （ポストインポート、夜フィル、まばたき、キャラ登録、撮影）まで行うこと。
+  他エンジンなら、同等の連携をそのエンジンの流儀で行うこと。
 
 手順書の後で分かった注意
 - 街の日陰では肌と濃い髪がかなり暗く映る。日陰でも確かめ、日なたで白く飛ばない
@@ -49,3 +52,7 @@
   are the proven budget of the original project. If your engine or scene
   differs, change the numbers in the brief — and in SKILL.md stage 9 — before
   the first round, not during it.
+- The required deliverable is engine-neutral: the two GLBs, the comparison
+  sheet and the flaw list. The Godot line in the brief is an optional add-on
+  for Godot projects only — drop it, or swap in your engine's equivalent,
+  when yours is not Godot.

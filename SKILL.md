@@ -1,12 +1,12 @@
 ---
 name: turntable-person
-description: Make a game-ready person (GLB with bones, expressions, far version) from two turntable videos, one of the body and one of the face, so that the face is plainly the same person. Use for a new NPC or story character from turntable videos, for mending face likeness (eyes, nose, skin, hair) of such a model, for fitting Google's GNM Head to a video, or for checking a person in the Godot town by day, shade and night.
+description: Make a game-ready person (GLB with bones, expressions, far version) from two turntable videos, one of the body and one of the face, so that the face is plainly the same person. Use for a new NPC or story character from turntable videos, for mending face likeness (eyes, nose, skin, hair) of such a model, for fitting Google's GNM Head to a video, or for checking a person in a real scene of the target engine by day, shade and night.
 ---
 
 # 回転動画 2 本から、ゲームの人を作る
 
 **日本語のまとめ**：体の動画と顔の動画（1 周まわる）から、本人に見える・軽い・動く人物（GLB）を作る手順。
-- 要は 4 つ：①形は Google の GNM Head を動画に合わせ、**形のほうを**正面の写真の線へ 1 px まで動かす ②肌は正面の写真を**そのまま**貼る（目・鼻・口・眉を描かない）③髪は毛の流れにそった大きな板に、細い毛の絵を貼る ④**ゲームの街の中で**、小さく・日陰・夜に見て決める。
+- 要は 4 つ：①形は Google の GNM Head を動画に合わせ、**形のほうを**正面の写真の線へ 1 px まで動かす ②肌は正面の写真を**そのまま**貼る（目・鼻・口・眉を描かない）③髪は毛の流れにそった大きな板に、細い毛の絵を貼る ④**実際のゲームシーンの中で**、小さく・日陰・夜に見て決める。
 - 失敗と直し方は [LESSONS.md](LESSONS.md)、進め方と頼み方のひな形は [HARNESS.md](HARNESS.md)、道具は [scripts/README.md](scripts/README.md)、測った数字は [EXAMPLES.md](EXAMPLES.md)。
 - 動画・写真・モデル・重みは、このフォルダに入れない。
 
@@ -28,7 +28,7 @@ description: Make a game-ready person (GLB with bones, expressions, far version)
 
 People must be clearly adult. Remove brand marks. Mirror a side that the video never shows and say so.
 
-Set `TP_WORK` (folder of the people), `TP_REPO` (game checkout), `BLENDER`, `GODOT` (4.5.1), `GNM_PYTHON`. Copy `scripts/person.example.json` to `TP_WORK/NAME/person.json`.
+Set `TP_WORK` (folder of the people), `BLENDER`, `GNM_PYTHON`. Copy `scripts/person.example.json` to `TP_WORK/NAME/person.json`. The core chain needs nothing else: its output is the two GLBs (near and far), which any engine reads. Only the optional in-engine judging and integration (stage 11's film route, [integration/GODOT.md](integration/GODOT.md)) also needs `TP_REPO` (the target project's checkout) and the engine program (`GODOT` in the proven integration).
 `python scripts/checks/preflight.py NAME` tells at any time what is there and what comes next. Below, `S/` = `scripts/`.
 
 ## The pipeline
@@ -79,7 +79,7 @@ Work in this order. Do not start a stage before the one above passes. Freeze wha
 - **Long or half-long hair**: one outer sheet a side whose columns ARE the way of the hair (hairline to nape, parting to hem), a darker inner sheet, some 40-50 flying hairs. The picture is thousands of thin strands painted upright; alpha 1 inside, soft only at the edges and pointed ends (4-6 mm). Example: `S/reference/hair_parted/crown.py`.
 - **Short hair**: the video itself on a shell, each place from ONE best picture, a few hundred low wide locks that take their colour from the shell. Example: `S/reference/hair_short/`.
 - **Pass**: at 90 px face width the hair is one body with soft gloss; at the parting no sky, no step; from behind and in profile the outline follows the video within 5 mm; no comb over the cheek.
-- **Godot**: transparency *depth pre-pass* for the hair with soft edges, specular 0.02-0.06, roughness 0.55-0.75.
+- **In the engine**: transparency *depth pre-pass* for the hair with soft edges, specular 0.02-0.06, roughness 0.55-0.75 (material values; the proven Godot setup is in integration/GODOT.md).
 
 ### 8. Body and clothes
 - **Pick one**: (a) carve from the body video when the person stands still (`S/reference/body_man/`); (b) when she sways or the turn is short, read widths and depths on a mm ruler and build smooth forms (`S/reference/body_woman/`); (c) take a finished body from your own project and reshape it.
@@ -99,26 +99,26 @@ Work in this order. Do not start a stage before the one above passes. Freeze wha
 
 File: at most 5.5 MB (1024 x 1024). Pictures: face 1536 or 1024, clothes 1280 or 1024, hair 1024-1536, normal maps 1024 or less. Dense at lids, lips, nose; sparse on the skull (cut away what lies deeper than 20 mm under the hair). `S/checks/glb_info.py FILE --most 5.5`.
 
-### 10. Export and Godot materials
-- Export with your project's portrait export script — the folder is `TP_PORTRAIT_TOOLS` (default `TP_REPO/tools/characters/portrait`); a worked copy that handles colours at the points is `S/reference/body_woman/export_c.py`. Then run your project's load test on the GLB. The export writes each material's Godot settings onto the nodes, and the GLB's `.import` must run a post-import script that applies them, else hair edges and speculars are wrong.
+### 10. Export and materials
+- Export the two GLBs (near and far) from Blender; skeleton, shape keys and animation clips travel inside the file, so any engine that reads glTF can use them. A worked export that handles colours at the points is `S/reference/body_woman/export_c.py`. Check the result with `S/checks/glb_info.py` (the stage 9 budget) and by loading it in your engine or a glTF viewer.
 - **One global gain** for the face picture (example: 0.62, 0.56, 0.52 linear) and nothing else. No local corrections to please one lamp.
 - A real scene's sun is strong and its shade darker than a test scene: judge the gain in the scene, not in the studio.
-- Night: in the project this was proven in, a night-fill script gives these people 2.6 times the others' share of the street light, and a blink script makes them blink near the camera. Provide equivalents in your project (see SETUP.md), or faces will sit darker at night and never blink.
+- How the person is lit at night, and whether they blink in the engine, belongs to the host project, not to the GLB. In the project this was proven in (Godot), a night-fill script gives these people 2.6 times the others' share of the street light and a blink script makes them blink near the camera; the whole Godot integration — post-import material settings, night fill, blink, registration, filming — is written up as an optional example in [integration/GODOT.md](integration/GODOT.md). Whatever your engine, look at the face in a real scene at night before calling it done, or faces will sit darker at night and never blink.
 
-### 11. Look in the real game
-- **Do**: register the person in your project's character registry (the file `people_film.py` reads; `TP_NPC_JSON`), then `python S/run/people_film.py --people NAME --out DIR` (day and night, walking and standing). Make small views with `S/checks/small_view.py`: 45, 90 and 180 px face width beside the video's crop at the same size.
+### 11. Look in a real scene
+- **Do**: put the GLB in a real scene of the target engine — real sun, real shade, a night setup — standing and, if the project animates them, walking; take stills by day and night. Make small views with `S/checks/small_view.py`: 45, 90 and 180 px face width beside the video's crop at the same size. One proven way to take these stills in Godot (register the person in the project's character registry, then `S/run/people_film.py`) is written up in integration/GODOT.md; any equivalent scene check in your engine serves.
 - **Pass, at every size**: sun, shade and night: skin not grey, not orange; eyes dark and calm, no white dots; brows visible; mouth not a dark line; hair one body; no black holes at neck or behind the ears; walking as a person of that sex and age.
 - **Also**: near (face fills the picture) front, 45, 90, blink; and beside an accepted person in the same light.
 
 ### 12. The owner's word
-Send few pictures: video | now, same crop, large; and small stills from the town. Name the remaining faults yourself, worst first. No film before the eyes are right in stills. The owner decides; numbers do not overrule him.
+Send few pictures: video | now, same crop, large; and small stills from the scene. Name the remaining faults yourself, worst first. No film before the eyes are right in stills. The owner decides; numbers do not overrule him.
 
 ## Definition of done
 - [ ] face_sheet at 0, 45, 90: the same person at first sight, by a judge who did not make it
 - [ ] all 14 expressions looked at, blink closes
-- [ ] 45, 90, 180 px in sun, shade and night in the town
+- [ ] 45, 90, 180 px in sun, shade and night in a real scene
 - [ ] walk, run, scared, fall: nothing pokes through
-- [ ] budget table kept, the project's load test passes, game log without SCRIPT ERROR
-- [ ] credits entered: Google GNM (Apache 2.0) and its tongue mesh (MIT, (c) 2022 Salvador Medina) in the game's credits
+- [ ] budget table kept; both GLBs load clean in the target engine or a glTF viewer
+- [ ] credits entered: Google GNM (Apache 2.0) and its tongue mesh (MIT, (c) 2022 Salvador Medina) in the project's credits
 - [ ] `S/checks/clean_check.py` run on whatever goes to GitHub; videos and photographs stay out
 - [ ] RESUME.md says how to build it again

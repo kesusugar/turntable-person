@@ -5,9 +5,10 @@
 ## Machine
 
 The proven run was a laptop: 4 cores, 16 GB, no graphics card used before the
-Godot stage. The GNM fit takes about 20-25 minutes on such a machine; the rest
-of the chain about 15 minutes plus the time to read marks by eye. Filming in
-Godot needs a display and a graphics card.
+in-engine stage. The GNM fit takes about 20-25 minutes on such a machine; the
+rest of the chain about 15 minutes plus the time to read marks by eye. Filming
+in an engine (the optional integration, §3) needs a display and a graphics
+card.
 
 ## 1. The tools in `scripts/` (our environment)
 
@@ -29,10 +30,19 @@ A current Blender, called in the background:
 export steps run inside it (`bpy`). Set the `BLENDER` environment variable to
 its program.
 
-## 3. Godot
+## 3. An engine (optional — integration only)
 
-Godot 4.5.1. Set `GODOT` to its program (the console build on Windows). Used
-for the load test, the stills renderer and the in-game filming (stages 10-11).
+The core chain ends at the two GLBs and needs **no engine**: Blender writes
+them, and any glTF loader can check them. An engine is needed only for the
+optional last step — judging and using the person inside a real scene
+(SKILL.md stage 11) — and each engine's integration is the host project's
+own work.
+
+The one integration written up here is Godot 4.5.1: set `GODOT` to its
+program (the console build on Windows); it was used for the load test, the
+stills renderer and the in-game filming. See
+[integration/GODOT.md](integration/GODOT.md) for what a Godot project must
+provide. Unity, Unreal or another engine: same idea, your own equivalents.
 
 ## 4. Google GNM (not included — fetch it yourself)
 
@@ -64,23 +74,27 @@ repo's NOTICES file: Google GNM (Apache 2.0) and the tongue mesh (MIT).
 |---|---|
 | `TP_WORK` | folder that holds one folder per person (`NAME/person.json` etc.) |
 | `TP_ASSETS` | your own asset store the `reference/` examples read donor meshes from (not shipped) |
-| `TP_REPO` | checkout of the Godot project the person will live in |
+| `TP_REPO` | checkout of the project the person will live in (Godot integration only) |
 | `BLENDER` | Blender program |
-| `GODOT` | Godot 4.5.1 program |
+| `GODOT` | Godot 4.5.1 program (Godot integration only) |
 | `GNM_PYTHON` | python of the GNM venv |
 | `TP_LOCK` | shared lock folder for heavy jobs (`scripts/run/run_locked.py`) |
-| `TP_PORTRAIT_TOOLS` | your project's portrait tools folder (default `TP_REPO/tools/characters/portrait`) |
-| `TP_TURNTABLE_TOOLS` | folder holding `body_lib.py` for the two `reference/*/game_head.py` examples (default: the portrait folder's `../turntable`) |
-| `TP_FILM_GD` | your project's film script (default `TP_REPO/scripts/people_film.gd`) |
-| `TP_BLINK_GD` | your blink script (default `TP_REPO/scripts/blink.gd`) |
-| `TP_NPC_JSON` | your character registry (default `TP_REPO/characters/npc/npc.json`) |
-| `TP_FILM_ARGS` | extra arguments passed through to your film script |
+| `TP_PORTRAIT_TOOLS` | your project's portrait tools folder (default `TP_REPO/tools/characters/portrait`; host project — Godot integration) |
+| `TP_TURNTABLE_TOOLS` | folder holding `body_lib.py` for the two `reference/*/game_head.py` examples (default: the portrait folder's `../turntable`; host project — Godot integration) |
+| `TP_FILM_GD` | your project's film script (default `TP_REPO/scripts/people_film.gd`; Godot integration only) |
+| `TP_BLINK_GD` | your blink script (default `TP_REPO/scripts/blink.gd`; Godot integration only) |
+| `TP_NPC_JSON` | your character registry (default `TP_REPO/characters/npc/npc.json`; Godot integration only) |
+| `TP_FILM_ARGS` | extra arguments passed through to your film script (Godot integration only) |
 | `GNM_CACHE_DIR` | where GNM keeps its weights |
 
-## 6. What your project must provide
+## 6. What your project must provide (integration only)
 
-The last stages drive tools of the game the person will live in; they are not
-shipped here (see scripts/README.md, "Your project must provide"):
+The core chain needs nothing from the host project beyond a place to put the
+two GLBs. Only the optional integration — judging and using the person
+inside an engine — drives tools of the project the person will live in;
+they are not shipped here. For the proven Godot integration the host
+project provides (full write-up: [integration/GODOT.md](integration/GODOT.md);
+another engine needs its own equivalents):
 
 - a portrait tools folder: GLB export, a load test, the person build, a stills
   renderer, a scene-light rig, and a **post-import script** that applies the

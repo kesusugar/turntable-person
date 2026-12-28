@@ -4,8 +4,10 @@
 
 A portable skill for AI coding agents (Claude Code, Codex): from one
 full-body turntable video and one face turntable video, build a person who is
-plainly the same person — a Godot GLB with bones, motions, 14 expressions and
-a blink, plus a far (low-poly) version — inside **any** repository.
+plainly the same person — a GLB with bones, motions, 14 expressions and
+a blink, plus a far (low-poly) version — inside **any** repository and for
+**any** engine: GLB (glTF) is the common format of Godot, Unity, Unreal,
+Blender and the web.
 
 日本語：体の回転動画と顔の回転動画の 2 本から、本人に見える・軽い・動く人物（GLB）を、
 どのリポジトリでも作れるようにした手順書一式。
@@ -46,10 +48,19 @@ passed) is in [HARNESS.md](HARNESS.md); the failures that cost the most time
 are in [LESSONS.md](LESSONS.md) — read it before touching a face. Measured
 numbers from the proven run are in [EXAMPLES.md](EXAMPLES.md).
 
+## Get it
+
+Download the ZIP from GitHub, or clone this repository, and copy the folder
+into your own repository (for example as `skills/turntable-person/`). The
+skill folder is self-contained and stays read-only while you work; the
+people you make live in your project, not here.
+
 ## Start
 
-1. [SETUP.md](SETUP.md): Python tools, Blender, Godot 4.5.1, and Google GNM
+1. [SETUP.md](SETUP.md): Python tools, Blender, and Google GNM
    (fetched separately, Apache 2.0 — weights are **not** in this repo).
+   No engine is required for the core chain; Godot 4.5.1 appears only in
+   the optional integration ([integration/GODOT.md](integration/GODOT.md)).
 2. Paste the brief in [START.md](START.md) to your agent, with the person's
    name, height and the two videos attached.
 3. The agent follows [SKILL.md](SKILL.md) stage by stage. Point your repo's
@@ -67,6 +78,7 @@ SETUP.md       prerequisites, GNM, environment variables, input spec
 START.md       the fill-in brief to paste to an agent
 scripts/       the tools (chain, gnm, gnm_head, checks, run) and worked
                reference examples — see scripts/README.md
+integration/   optional engine integrations; GODOT.md is the proven one
 NOTICES        third-party attributions (GNM, tongue mesh)
 ```
 

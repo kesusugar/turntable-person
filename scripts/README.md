@@ -8,7 +8,7 @@
 python -m venv tp && (Windows) tp\Scripts\activate | (Linux) . tp/bin/activate
 pip install -r requirements.txt
 ```
-Environment: `TP_WORK` (folder that holds one folder a person), `PYTHONUTF8=1`, later `TP_REPO`, `BLENDER`, `GODOT`, `TP_LOCK`, `TP_ASSETS`, `GNM_PYTHON`. Host-project overrides (`TP_PORTRAIT_TOOLS`, `TP_TURNTABLE_TOOLS`, `TP_FILM_GD`, `TP_BLINK_GD`, `TP_NPC_JSON`, `TP_FILM_ARGS`) are listed in the top-level SETUP.md.
+Environment: `TP_WORK` (folder that holds one folder a person), `PYTHONUTF8=1`, later `BLENDER`, `TP_LOCK`, `TP_ASSETS`, `GNM_PYTHON`. Only the Godot integration examples (below) also need `TP_REPO` and `GODOT`. Host-project overrides (`TP_PORTRAIT_TOOLS`, `TP_TURNTABLE_TOOLS`, `TP_FILM_GD`, `TP_BLINK_GD`, `TP_NPC_JSON`, `TP_FILM_ARGS`) are listed in the top-level SETUP.md.
 Copy `person.example.json` to `TP_WORK/NAME/person.json` and `marks.example.json` to `TP_WORK/NAME/marks.json`; every number in them belongs to one woman and must be read anew.
 
 **GNM** (not copied here): https://github.com/google/GNM , package google-gnm 3.0.0, commit `69a73d4e70c0daacdb2af9e71cc8e52260868781` (21 Dec 2026), Apache License 2.0. Weights: head V4, landmark and GMR models ViT-Large, fetched by GNM itself at the first run (about 3.5 GB with the environment). Read its licence yourself before you fetch.
@@ -31,8 +31,8 @@ Credits to show in the game: Google GNM, Apache 2.0; the tongue in GNM's mesh, M
 | face | `gnm_head/shape.py NAME`, `skin.py NAME`, once `reduce.py NAME`, `keys.py NAME` | ours |
 | checks | `gnm/measure.py NAME`, `checks/face_sheet.py NAME OUT.jpg [--before DIR]`, `tone.py`, `small_view.py`, `compare_sheet.py`, `glb_info.py`, `preflight.py` | ours |
 | hair, body | adapt a file of `reference/` | ours, Blender |
-| export | your project: portrait export + load test (`TP_PORTRAIT_TOOLS`) | Blender, Godot |
-| town | `run/people_film.py --people NAME --out DIR` | Godot |
+| export | Blender glTF export (worked copy: `reference/body_woman/export_c.py`); a host project's own export + load test is integration | Blender |
+| in-engine check (integration example) | `run/people_film.py --people NAME --out DIR` | Godot |
 | before a push | `checks/clean_check.py FOLDER [WORD ...]` | ours |
 
 Files of a person: `person.json marks.json cams.json [cams_fix.json] head/ f/ gnm/ base/ shape.npz m/parts m/img far/ keys.npz`. Space: mm, y 1549.48 between the eyes, x = the person's left, z forward; part files in metres.
@@ -47,7 +47,7 @@ Files of a person: `person.json marks.json cams.json [cams_fix.json] head/ f/ gn
 | `gnm_head/base_from_gnm.py`, then `shape.py` (2 of 6 rounds), `skin.py`, `keys.py` | run through and looked at: features sit right; forehead, neck and jaw's underside need the cleaning named in LESSONS.md. `shape.py` on a hand-made base: only the original was run |
 | `chain/normalise.py`, `pictures.py`, `zoomgrid.py` | run on a small made-up video |
 | `checks/*`, `run/run_locked.py` | run (time limit, busy lock and normal end tried) |
-| `run/people_film.py` | `--dry` only; the commands are those of the script used today |
+| `run/people_film.py` | `--dry` only; the commands are those of the script used today (Godot integration example, not core) |
 | `gnm/step1.py`, `step2.py` | `--help` only (heavy); changed only in how they get their settings |
 
 ## Only copied (they compile; not run from here)
@@ -59,9 +59,14 @@ Files of a person: `person.json marks.json cams.json [cams_fix.json] head/ f/ gn
   - `hair_parted`: apply (calls crown and skin15), look15
   - `hair_short`: geo2, paint2, hair3 (settings r2_example.json)
 
-## Your project must provide (not in this repo)
+## Integration examples: what a host project provides (not in this repo, not core)
 
-The last stages drive tools of the Godot project the person will live in. In the project this was proven in they are: a portrait tools folder (`TP_PORTRAIT_TOOLS`, default `TP_REPO/tools/characters/portrait`) holding the GLB export, a load test, the person build, a stills renderer (`people_look.gd`) and a scene-light rig, plus a post-import script that applies the material settings the export writes onto the nodes; a night-fill script (stage 10); and the film script, blink script and character registry that `run/people_film.py` drives (`TP_FILM_GD`, `TP_BLINK_GD`, `TP_NPC_JSON`). `people_film.py` says so if they are missing. The two `reference/*/game_head.py` examples also import `body_lib.py` (a `seat()` helper) from a sibling tools folder: `TP_TURNTABLE_TOOLS`, default the portrait folder's `../turntable`.
+The core chain ends at the exported GLBs; nothing below is needed to make a
+person. The scripts named here are one project's (Godot's) way of judging
+and using a finished person in-engine — examples to adapt to your engine,
+written up in [../integration/GODOT.md](../integration/GODOT.md).
+
+In the project this was proven in, the host provides: a portrait tools folder (`TP_PORTRAIT_TOOLS`, default `TP_REPO/tools/characters/portrait`) holding the GLB export, a load test, the person build, a stills renderer (`people_look.gd`) and a scene-light rig, plus a post-import script that applies the material settings the export writes onto the nodes; a night-fill script; and the film script, blink script and character registry that `run/people_film.py` drives (`TP_FILM_GD`, `TP_BLINK_GD`, `TP_NPC_JSON`). `people_film.py` says so if they are missing. The `look.py` / `look15.py` files inside `reference/` are the same kind of example: they drive a Godot host's `people_look.gd` stills renderer. The two `reference/*/game_head.py` examples also import `body_lib.py` (a `seat()` helper) from a sibling tools folder: `TP_TURNTABLE_TOOLS`, default the portrait folder's `../turntable`.
 
 ## Hand numbers
 
